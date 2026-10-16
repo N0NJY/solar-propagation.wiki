@@ -15,6 +15,40 @@ Command-line version, no window: `hfprop FN31` (also accepts a zip code or `lat,
 
 Remove it with `packaging/uninstall.sh`. Your settings in `~/.cache/hfprop` are kept.
 
+### Raspberry Pi (64-bit OS only)
+
+It works on a Raspberry Pi 3, 4 or 5 only if the operating system is **64-bit**. The window toolkit also needs
+**Python 3.10 or newer**. Check both:
+
+    dpkg --print-architecture      # must say arm64   (armhf means 32-bit: not supported)
+    python3 --version              # 3.10 or newer (Debian 12 "Bookworm" has 3.11)
+
+(`uname -m` alone is not enough: a 32-bit Pi OS on a 64-bit kernel also says `aarch64`.)
+
+**If Python is 3.10 or newer** (Raspberry Pi OS Bookworm or later):
+
+    sudo apt update
+    sudo apt install git python3-venv libgtk-3-0
+    git clone https://github.com/N0NJY/solar-propagation.git
+    cd solar-propagation
+    packaging/install.sh
+
+**If Python is older** (Raspberry Pi OS Bullseye has 3.9), either install the current 64-bit Raspberry Pi OS with Raspberry
+Pi Imager (the cleanest fix), or keep your system and add a newer Python next to it with the `uv` tool, without touching
+the system Python:
+
+    sudo apt install git python3-venv libgtk-3-0 curl
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    ~/.local/bin/uv python install 3.12
+    git clone https://github.com/N0NJY/solar-propagation.git
+    cd solar-propagation
+    PYTHON=$(~/.local/bin/uv python find 3.12) packaging/install.sh
+
+Then start it from the menu ("HF Propagation") or run `~/.local/bin/hfprop-app`. The first start downloads the window
+runtime, so the Pi needs internet. If it complains about a missing library, install the package it names. The installer
+stops with a clear message if it finds an old Python or a 32-bit system. It has been confirmed working on a 64-bit Raspberry Pi. If you hit a problem on yours, please report it at
+https://github.com/N0NJY/solar-propagation/issues.
+
 ## Android
 
 Download the app file from the releases page and tap it. No computer is needed. Follow the step-by-step guide:
